@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Фитнес-трекер</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
+    <style>
+        /* Сброс и базовые стили */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #EE1DFD;
+            --secondary-color: #3f37c9;
+            --accent-color: #4cc9f0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --success-color: #4adec3;
+            --warning-color: #f59e0b;
+            --danger-color: #ef2166;
+            --gray-color: #6c757d;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: #1c1c1c;
+            color: #d3d3d3;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Шапка и навигация */
+        header {
+            background: #212529;
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: var(--primary-color);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        nav a:hover, nav a.active {
+            background: #833AB4;
+            background: linear-gradient(50deg,rgba(131, 58, 180, 1) 0%, rgba(238, 29, 253, 0.5) 50%, rgba(252, 176, 69, 1) 100%);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Основной контент */
+        main {
+            padding: 2rem 0;
+        }
+
+        .section-title {
+            margin-bottom: 1.5rem;
+            color: #ffffff;
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--primary-color);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Карточки */
+        .card {
+            background-color: #2e2e2e;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #9341ca;
+        }
+
+        /* Форма ввода тренировок */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #adb5bd;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: #444444;
+            color: #f0f2ff;
+            border: 2px solid #8c8c8c;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: #833AB4;
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: #833AB4;
+            background: linear-gradient(50deg,rgba(131, 58, 180, 1) 0%, rgba(238, 29, 253, 1) 50%, rgba(252, 176, 69, 1) 100%);
+            transform: translateY(-2px);
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .btn-success {
+            background-color: #833AB4;;
+        }
+
+
+
+        /* Статистика */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: #333333;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--box-shadow);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #dedede;
+            margin: 0.5rem 0;
+        }
+
+        .stat-label {
+            color: var(--gray-color);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            color: #EE1DFD;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Графики */
+        .chart-container {
+            background-color: #333333;
+            border-radius: var(--border-radius);
+            padding: 2.3rem;
+            box-shadow: var(--box-shadow);
+            margin-bottom:6rem;
+            position: relative;
+            height: 400px;
+        }
+
+        /* Список тренировок */
+        .workout-list {
+            list-style: none;
+        }
+
+        .workout-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            transition: var(--transition);
+        }
+
+        .workout-item:hover {
+            background-color: #dcdcdc;
+            color:#2e2e2e
+        }
+
+        .workout-info h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+            color:var(--gray-color);
+        }
+        
+        .workout-meta {
+            display: flex;
+            gap: 1rem;
+            color: var(--gray-color);
+            font-size: 0.9rem;
+        }
+
+        .workout-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            color: var(--gray-color);
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: var(--transition);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .btn-icon:hover {
+            color: var(--primary-color);
+            background-color: #f0f2ff;
+        }
+
+        .btn-delete:hover {
+            color: var(--primary-color);
+            background-color: #f7d1f5;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            nav ul {
+                flex-direction: column;
+                text-align: center;
+                width: 100%;
+                display: none;
+            }
+
+            nav ul.active {
+                display: flex;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+                position: absolute;
+                top: 1.5rem;
+                right: 20px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .workout-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .workout-actions {
+                align-self: flex-end;
+            }
+        }
+
+        /* Утилиты */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-3 {
+            margin-top: 1.5rem;
+        }
+
+        .mb-3 {
+            margin-bottom: 1.5rem;
+        }
+
+        /* Подвал */
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .copyright {
+            color: #adb5bd;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-links a {
+            color: #adb5bd;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        /* Секции */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Легенда для графиков */
+        .chart-legend {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+            color: #dedede;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка сайта -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-dumbbell"></i>
+                <span>FitTrack</span>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+            <nav>
+                <ul id="mainNav">
+                    <li><a href="#" class="nav-link active" data-section="dashboard"><i class="fas fa-home"></i> Главная</a></li>
+                    <li><a href="#" class="nav-link" data-section="workouts"><i class="fas fa-running"></i> Тренировки</a></li>
+                    <li><a href="#" class="nav-link" data-section="progress"><i class="fas fa-chart-line"></i> Прогресс</a></li>
+                    <li><a href="#" class="nav-link" data-section="stats"><i class="fas fa-chart-bar"></i> Статистика</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Основное содержимое -->
+    <main class="container">
+        <!-- Панель управления -->
+        <section id="dashboard" class="section active">
+            <h1 class="section-title"></i>Ваш прогресс</h1>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="stat-value" id="totalCalories">0</div>
+                    <div class="stat-label">Сожжено калорий</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-value" id="totalMinutes">0</div>
+                    <div class="stat-label">Минут тренировок</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-dumbbell"></i>
+                    </div>
+                    <div class="stat-value" id="totalWorkouts">0</div>
+                    <div class="stat-label">Записей о тренировках</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stat-value" id="favoriteType">-</div>
+                    <div class="stat-label">Любимый тип тренировки</div>
+                </div>
+            </div>
+            
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Новая тренировка</h3>
+                    </div>
+                    <form id="quickWorkoutForm">
+                        <div class="form-group">
+                            <label for="quickType">Тип тренировки</label>
+                            <select id="quickType" required>
+                                <option value="">Выберите тип</option>
+                                <option value="cardio">Кардио</option>
+                                <option value="strength">Силовая</option>
+                                <option value="flexibility">Растяжка</option>
+                                <option value="balance">Пилатес</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="quickDuration">Длительность (минуты)</label>
+                            <input type="number" id="quickDuration" min="1" max="300" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="quickCalories">Сожжено калорий</label>
+                            <input type="number" id="quickCalories" min="1" max="2000" required>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-block">
+                            Сохранить тренировку
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Мои тренировки</h3>
+                    </div>
+                    <ul class="workout-list" id="recentWorkouts">
+                        <!-- Список последних тренировок будет здесь -->
+                    </ul>
+                    <div class="text-center mt-3">
+                        <a href="#" class="nav-link btn" data-section="workouts" style="text-decoration: none">Все тренировки <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ввод тренировок -->
+        <section id="workouts" class="section">
+            <h1 class="section-title"><i class="fas fa-running"></i>Мои тренировки</h1>
+            
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Добавить новую тренировку</h3>
+                        
+                    </div>
+                    <form id="workoutForm">
+                        <div class="form-group">
+                            <label for="workoutType">Тип тренировки</label>
+                            <select id="workoutType" required>
+                                <option value="">Выберите тип</option>
+                                <option value="cardio">Кардио (бег, велосипед, плавание)</option>
+                                <option value="strength">Силовая (гантели, штанга, тренажеры)</option>
+                                <option value="flexibility">Растяжка (стретчинг, йога)</option>
+                                <option value="balance">Пилатес</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="workoutDate">Дата</label>
+                            <input type="date" id="workoutDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="workoutDuration">Длительность (минуты)</label>
+                            <input type="number" id="workoutDuration" min="1" max="300" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="workoutCalories">Сожжено калорий</label>
+                            <input type="number" id="workoutCalories" min="1" max="2000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="workoutNotes">Заметки (необязательно)</label>
+                            <textarea id="workoutNotes" rows="3" placeholder="Опишите вашу тренировку..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-block">
+                            <i class="fas fa-plus-circle"></i> Добавить тренировку
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">История тренировок</h3>
+                       
+                    </div>
+                    <div class="form-group">
+                        <label for="filterType">Фильтр по типу</label>
+                        <select id="filterType">
+                            <option value="all">Все типы</option>
+                            <option value="cardio">Кардио</option>
+                            <option value="strength">Силовая</option>
+                            <option value="flexibility">Растяжка</option>
+                            <option value="balance">Пилатес</option>
+                        </select>
+                    </div>
+                    <ul class="workout-list" id="workoutHistory">
+                        <!-- История тренировок будет здесь -->
+                    </ul>
+                    <div class="text-center mt-3">
+                        <button id="clearHistory" class="btn">
+                            <i class="fas fa-trash-alt"></i> Очистить историю
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Графики прогресса -->
+        <section id="progress" class="section">
+            <h1 class="section-title"><i class="fas fa-chart-line"></i> Графики прогресса</h1>
+            
+            <div class="chart-container">
+                <h3 class="card-title">Сожжено калорий по дням</h3>
+                <canvas id="caloriesChart"></canvas>
+                <div class="chart-legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #EE1DFD;"></div>
+                        <span>Калории</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <h3 class="card-title">Длительность тренировок по типам</h3>
+                <canvas id="durationChart"></canvas>
+                <div class="chart-legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #833AB4;"></div>
+                        <span>Кардио</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #EE1DFD;"></div>
+                        <span>Силовая</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #de4acd;"></div>
+                        <span>Растяжка</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #5f1bf4;"></div>
+                        <span>Пилатес</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Статистика -->
+        <section id="stats" class="section">
+            <h1 class="section-title"><i class="fas fa-chart-bar"></i> Статистика</h1>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="stat-value" id="avgCalories">0</div>
+                    <div class="stat-label">Среднее калорий за тренировку</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-value" id="avgDuration">0</div>
+                    <div class="stat-label">Средняя длительность (мин)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="stat-value" id="workoutsThisWeek">0</div>
+                    <div class="stat-label">Тренировок на этой неделе</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <div class="stat-value" id="bestDay">-</div>
+                    <div class="stat-label">Самый активный день</div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <h3 class="card-title">Распределение по типам тренировок</h3>
+                <canvas id="typeChart"></canvas>
+                <div class="chart-legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #833AB4;"></div>
+                        <span>Кардио</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #EE1DFD;"></div>
+                        <span>Силовая</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #de4acd;"></div>
+                        <span>Растяжка</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #5f1bf4;"></div>
+                        <span>Пилатес</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Персональные рекомендации</h3>
+                    
+                </div>
+                <div id="recommendations">
+                    <!-- Рекомендации будут здесь -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Подвал -->
+    <footer>
+        <div class="container footer-content">
+            <div class="copyright">
+                &copy; 2023 FitTrack. Все права защищены.
+            </div>
+            <div class="footer-links">
+                <a href="#"><i class="fab fa-github"></i> GitHub</a>
+                <a href="#"><i class="fas fa-question-circle"></i> Помощь</a>
+                <a href="#"><i class="fas fa-envelope"></i> Контакты</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Инициализация данных
+        document.addEventListener('DOMContentLoaded', function() {
+            // Установка сегодняшней даты по умолчанию
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('workoutDate').value = today;
+            
+            // Загрузка данных из localStorage
+            loadWorkouts();
+            
+            // Инициализация графиков
+            initCharts();
+            
+            // Обновление статистики
+            updateStats();
+            
+            // Обновление рекомендаций
+            updateRecommendations();
+            
+            // Навигация
+            setupNavigation();
+            
+            // Обработка формы быстрого ввода
+            document.getElementById('quickWorkoutForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const type = document.getElementById('quickType').value;
+                const duration = parseInt(document.getElementById('quickDuration').value);
+                const calories = parseInt(document.getElementById('quickCalories').value);
+                const date = today;
+                
+                addWorkout(type, duration, calories, date, '');
+                
+                // Сброс формы
+                this.reset();
+                
+                // Обновление интерфейса
+                loadWorkouts();
+                updateStats();
+                updateCharts();
+                updateRecommendations();
+            });
+            
+            // Обработка основной формы
+            document.getElementById('workoutForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const type = document.getElementById('workoutType').value;
+                const duration = parseInt(document.getElementById('workoutDuration').value);
+                const calories = parseInt(document.getElementById('workoutCalories').value);
+                const date = document.getElementById('workoutDate').value;
+                const notes = document.getElementById('workoutNotes').value;
+                
+                addWorkout(type, duration, calories, date, notes);
+                
+                // Сброс формы
+                this.reset();
+                document.getElementById('workoutDate').value = today;
+                
+                // Обновление интерфейса
+                loadWorkouts();
+                updateStats();
+                updateCharts();
+                updateRecommendations();
+            });
+            
+            // Фильтр истории тренировок
+            document.getElementById('filterType').addEventListener('change', function() {
+                loadWorkouts();
+            });
+            
+            // Кнопка очистки истории
+            document.getElementById('clearHistory').addEventListener('click', function() {
+                if (confirm('Вы уверены, что хотите удалить всю историю тренировок?')) {
+                    localStorage.removeItem('fitnessWorkouts');
+                    loadWorkouts();
+                    updateStats();
+                    updateCharts();
+                    updateRecommendations();
+                }
+            });
+        });
+        
+        // Навигация между разделами
+        function setupNavigation() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mainNav = document.getElementById('mainNav');
+            
+            // Переключение разделов
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Удаляем активный класс у всех ссылок
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    
+                    // Добавляем активный класс текущей ссылке
+                    this.classList.add('active');
+                    
+                    // Скрываем все разделы
+                    const sections = document.querySelectorAll('.section');
+                    sections.forEach(section => section.classList.remove('active'));
+                    
+                    // Показываем выбранный раздел
+                    const sectionId = this.getAttribute('data-section');
+                    document.getElementById(sectionId).classList.add('active');
+                    
+                    // На мобильных устройствах скрываем меню после выбора
+                    if (window.innerWidth <= 768) {
+                        mainNav.classList.remove('active');
+                    }
+                    
+                    // Обновляем графики при переходе на раздел "Прогресс"
+                    if (sectionId === 'progress') {
+                        setTimeout(updateCharts, 100);
+                    }
+                });
+            });
+            
+            // Кнопка меню для мобильных устройств
+            mobileMenuBtn.addEventListener('click', function() {
+                mainNav.classList.toggle('active');
+            });
+        }
+        
+        // Массив тренировок
+        let workouts = [];
+        
+        // Загрузка тренировок из localStorage
+        function loadWorkouts() {
+            const storedWorkouts = localStorage.getItem('fitnessWorkouts');
+            workouts = storedWorkouts ? JSON.parse(storedWorkouts) : [];
+            
+            // Если нет данных, создаем демо-данные
+            if (workouts.length === 0) {
+                createDemoData();
+            }
+            
+            // Отображение последних тренировок
+            displayRecentWorkouts();
+            
+            // Отображение истории тренировок с фильтром
+            displayWorkoutHistory();
+        }
+        
+        // Создание демо-данных для примера
+        function createDemoData() {
+            const demoWorkouts = [
+                { id: 1, type: 'cardio', duration: 45, calories: 350, date: '2025-10-11', notes: 'Бег в парке' },
+                { id: 2, type: 'strength', duration: 60, calories: 400, date: '2025-12-11', notes: 'Тренировка с гантелями' },
+                { id: 3, type: 'flexibility', duration: 30, calories: 150, date: '2025-15-11', notes: 'Утренняя йога' },
+                { id: 4, type: 'cardio', duration: 50, calories: 420, date: '2025-18-11', notes: 'Велотренажер' },
+                { id: 5, type: 'balance', duration: 40, calories: 200, date: '2025-20-11', notes: 'Пилатес' },
+                { id: 6, type: 'strength', duration: 70, calories: 500, date: '2025-25-11', notes: 'Тренажерный зал' },
+                { id: 7, type: 'cardio', duration: 55, calories: 450, date: '2025-01-12', notes: 'Плавание' }
+            ];
+            
+            workouts = demoWorkouts;
+            saveWorkouts();
+        }
+        
+        // Сохранение тренировок в localStorage
+        function saveWorkouts() {
+            localStorage.setItem('fitnessWorkouts', JSON.stringify(workouts));
+        }
+        
+        // Добавление новой тренировки
+        function addWorkout(type, duration, calories, date, notes) {
+            const newId = workouts.length > 0 ? Math.max(...workouts.map(w => w.id)) + 1 : 1;
+            
+            const newWorkout = {
+                id: newId,
+                type: type,
+                duration: duration,
+                calories: calories,
+                date: date,
+                notes: notes
+            };
+            
+            workouts.push(newWorkout);
+            saveWorkouts();
+            
+            // Показать уведомление
+            showNotification('Тренировка успешно добавлена!', 'success');
+        }
+        
+        // Удаление тренировки
+        function deleteWorkout(id) {
+            if (confirm('Удалить эту тренировку?')) {
+                workouts = workouts.filter(workout => workout.id !== id);
+                saveWorkouts();
+                
+                // Обновление интерфейса
+                loadWorkouts();
+                updateStats();
+                updateCharts();
+                updateRecommendations();
+                
+                showNotification('Тренировка удалена', 'info');
+            }
+        }
+        
+        // Отображение последних тренировок
+        function displayRecentWorkouts() {
+            const recentWorkoutsContainer = document.getElementById('recentWorkouts');
+            recentWorkoutsContainer.innerHTML = '';
+            
+            // Сортируем по дате (последние первые)
+            const sortedWorkouts = [...workouts].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // Берем последние 3 тренировки
+            const recentWorkouts = sortedWorkouts.slice(0, 3);
+            
+            if (recentWorkouts.length === 0) {
+                recentWorkoutsContainer.innerHTML = '<li class="workout-item"><div class="workout-info"><p>Нет добавленных тренировок</p></div></li>';
+                return;
+            }
+            
+            recentWorkouts.forEach(workout => {
+                const workoutItem = document.createElement('li');
+                workoutItem.className = 'workout-item';
+                
+                const typeLabels = {
+                    'cardio': 'Кардио',
+                    'strength': 'Силовая',
+                    'flexibility': 'Растяжка',
+                    'balance': 'Пилатес'
+                };
+                
+                const typeIcons = {
+                    'cardio': 'fas fa-heartbeat',
+                    'strength': 'fas fa-dumbbell',
+                    'flexibility': 'fas fa-spa',
+                    'balance': 'fas fa-balance-scale'
+                };
+                
+                workoutItem.innerHTML = `
+                    <div class="workout-info">
+                        <h4><i class="${typeIcons[workout.type]}"></i> ${typeLabels[workout.type]}</h4>
+                        <div class="workout-meta">
+                            <span><i class="fas fa-calendar"></i> ${formatDate(workout.date)}</span>
+                            <span><i class="fas fa-clock"></i> ${workout.duration} мин</span>
+                            <span><i class="fas fa-fire"></i> ${workout.calories} кал</span>
+                        </div>
+                    </div>
+                    <div class="workout-actions">
+                        <button class="btn-icon" onclick="deleteWorkout(${workout.id})">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                `;
+                
+                recentWorkoutsContainer.appendChild(workoutItem);
+            });
+        }
+        
+        // Отображение истории тренировок
+        function displayWorkoutHistory() {
+            const workoutHistoryContainer = document.getElementById('workoutHistory');
+            workoutHistoryContainer.innerHTML = '';
+            
+            // Фильтрация по типу
+            const filterType = document.getElementById('filterType').value;
+            let filteredWorkouts = [...workouts];
+            
+            if (filterType !== 'all') {
+                filteredWorkouts = workouts.filter(workout => workout.type === filterType);
+            }
+            
+            // Сортируем по дате (последние первые)
+            filteredWorkouts.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (filteredWorkouts.length === 0) {
+                workoutHistoryContainer.innerHTML = '<li class="workout-item"><div class="workout-info"><p>Нет тренировок для отображения</p></div></li>';
+                return;
+            }
+            
+            filteredWorkouts.forEach(workout => {
+                const workoutItem = document.createElement('li');
+                workoutItem.className = 'workout-item';
+                
+                const typeLabels = {
+                    'cardio': 'Кардио',
+                    'strength': 'Силовая',
+                    'flexibility': 'Растяжка',
+                    'balance': 'Пилатес'
+                };
+                
+                const typeIcons = {
+                    'cardio': 'fas fa-heartbeat',
+                    'strength': 'fas fa-dumbbell',
+                    'flexibility': 'fas fa-spa',
+                    'balance': 'fas fa-balance-scale'
+                };
+                
+                workoutItem.innerHTML = `
+                    <div class="workout-info">
+                        <h4><i class="${typeIcons[workout.type]}"></i> ${typeLabels[workout.type]}</h4>
+                        <div class="workout-meta">
+                            <span><i class="fas fa-calendar"></i> ${formatDate(workout.date)}</span>
+                            <span><i class="fas fa-clock"></i> ${workout.duration} мин</span>
+                            <span><i class="fas fa-fire"></i> ${workout.calories} кал</span>
+                        </div>
+                        ${workout.notes ? `<p class="workout-notes">${workout.notes}</p>` : ''}
+                    </div>
+                    <div class="workout-actions">
+                        <button class="btn-icon btn-delete" onclick="deleteWorkout(${workout.id})">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                `;
+                
+                workoutHistoryContainer.appendChild(workoutItem);
+            });
+        }
+        
+        // Форматирование даты
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ru-RU', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+        
+        // Обновление статистики
+        function updateStats() {
+            // Общая статистика
+            const totalCalories = workouts.reduce((sum, workout) => sum + workout.calories, 0);
+            const totalMinutes = workouts.reduce((sum, workout) => sum + workout.duration, 0);
+            const totalWorkouts = workouts.length;
+            
+            document.getElementById('totalCalories').textContent = totalCalories;
+            document.getElementById('totalMinutes').textContent = totalMinutes;
+            document.getElementById('totalWorkouts').textContent = totalWorkouts;
+            
+            // Любимый тип тренировки
+            const typeCount = {};
+            workouts.forEach(workout => {
+                typeCount[workout.type] = (typeCount[workout.type] || 0) + 1;
+            });
+            
+            let favoriteType = '-';
+            let maxCount = 0;
+            
+            const typeLabels = {
+                'cardio': 'Кардио',
+                'strength': 'Силовая',
+                'flexibility': 'Растяжка',
+                'balance': 'Пилатес'
+            };
+            
+            for (const type in typeCount) {
+                if (typeCount[type] > maxCount) {
+                    maxCount = typeCount[type];
+                    favoriteType = typeLabels[type];
+                }
+            }
+            
+            document.getElementById('favoriteType').textContent = favoriteType;
+            
+            // Расширенная статистика
+            const avgCalories = totalWorkouts > 0 ? Math.round(totalCalories / totalWorkouts) : 0;
+            const avgDuration = totalWorkouts > 0 ? Math.round(totalMinutes / totalWorkouts) : 0;
+            
+            // Количество тренировок на этой неделе
+            const today = new Date();
+            const startOfWeek = new Date(today);
+            startOfWeek.setDate(today.getDate() - today.getDay() + 1); // Начало недели (понедельник)
+            
+            const workoutsThisWeek = workouts.filter(workout => {
+                const workoutDate = new Date(workout.date);
+                return workoutDate >= startOfWeek;
+            }).length;
+            
+            // Самый активный день недели
+            const dayCount = {};
+            const dayNames = ['воскресенье', 'понедельник', 'вторник', 'среда', 'чт', 'пятница', 'суббота'];
+            
+            workouts.forEach(workout => {
+                const workoutDate = new Date(workout.date);
+                const dayName = dayNames[workoutDate.getDay()];
+                dayCount[dayName] = (dayCount[dayName] || 0) + 1;
+            });
+            
+            let bestDay = '-';
+            let maxDayCount = 0;
+            
+            for (const day in dayCount) {
+                if (dayCount[day] > maxDayCount) {
+                    maxDayCount = dayCount[day];
+                    bestDay = day;
+                }
+            }
+            
+            document.getElementById('avgCalories').textContent = avgCalories;
+            document.getElementById('avgDuration').textContent = avgDuration;
+            document.getElementById('workoutsThisWeek').textContent = workoutsThisWeek;
+            document.getElementById('bestDay').textContent = bestDay;
+        }
+        
+        // Инициализация графиков
+        let caloriesChart, durationChart, typeChart;
+        
+        function initCharts() {
+            // График калорий по дням
+            const caloriesCtx = document.getElementById('caloriesChart').getContext('2d');
+            caloriesChart = new Chart(caloriesCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Калории',
+                        data: [],
+                        backgroundColor: 'rgba(238, 29, 253, 0.1)',
+                        borderColor: '#EE1DFD',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Калории'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Дата'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // График длительности по типам
+            const durationCtx = document.getElementById('durationChart').getContext('2d');
+            durationChart = new Chart(durationCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Кардио', 'Силовая', 'Растяжка', 'Пилатес'],
+                    datasets: []
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Минуты'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Круговая диаграмма распределения по типам
+            const typeCtx = document.getElementById('typeChart').getContext('2d');
+            typeChart = new Chart(typeCtx, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [0, 0, 0, 0],
+                        backgroundColor: [
+                            '#833AB4',
+                            '#EE1DFD',
+                            '#de4acd',
+                            '#5f1bf4'
+                        ],
+                        borderWidth: 1,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+            
+            // Обновление графиков данными
+            updateCharts();
+        }
+        
+        // Обновление графиков данными
+        function updateCharts() {
+            // Подготовка данных для графика калорий по дням
+            const sortedByDate = [...workouts].sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            // Группировка по дате
+            const caloriesByDate = {};
+            sortedByDate.forEach(workout => {
+                if (!caloriesByDate[workout.date]) {
+                    caloriesByDate[workout.date] = 0;
+                }
+                caloriesByDate[workout.date] += workout.calories;
+            });
+            
+            const dates = Object.keys(caloriesByDate).map(date => formatDate(date));
+            const calories = Object.values(caloriesByDate);
+            
+            // Обновление графика калорий
+            caloriesChart.data.labels = dates;
+            caloriesChart.data.datasets[0].data = calories;
+            caloriesChart.update();
+            
+            // Подготовка данных для графика длительности по типам
+            const typeLabels = ['Кардио', 'Силовая', 'Растяжка', 'Пилатес'];
+            const typeMapping = {
+                'cardio': 0,
+                'strength': 1,
+                'flexibility': 2,
+                'balance': 3
+            };
+            
+            const durationByType = [0, 0, 0, 0];
+            workouts.forEach(workout => {
+                const index = typeMapping[workout.type];
+                if (index !== undefined) {
+                    durationByType[index] += workout.duration;
+                }
+            });
+            
+            // Обновление графика длительности
+            durationChart.data.datasets = [{
+                label: 'Длительность (мин)',
+                data: durationByType,
+                backgroundColor: [
+                    '#833AB4',
+                    '#EE1DFD',
+                    '#de4acd',
+                    '#5f1bf4'
+                ],
+                borderWidth: 1,
+                borderColor: '#fff'
+            }];
+            durationChart.update();
+            
+            // Подготовка данных для круговой диаграммы
+            const countByType = [0, 0, 0, 0];
+            workouts.forEach(workout => {
+                const index = typeMapping[workout.type];
+                if (index !== undefined) {
+                    countByType[index] += 1;
+                }
+            });
+            
+            // Обновление круговой диаграммы
+            typeChart.data.datasets[0].data = countByType;
+            typeChart.update();
+        }
+        
+        // Обновление рекомендаций
+        function updateRecommendations() {
+            const recommendationsContainer = document.getElementById('recommendations');
+            
+            if (workouts.length === 0) {
+                recommendationsContainer.innerHTML = `
+                    <p>Начните добавлять тренировки, чтобы получать персональные рекомендации!</p>
+                    <p>Рекомендуем начать с кардио-тренировок для улучшения выносливости.</p>
+                `;
+                return;
+            }
+            
+            // Анализ данных для рекомендаций
+            const totalCalories = workouts.reduce((sum, workout) => sum + workout.calories, 0);
+            const avgCaloriesPerWorkout = totalCalories / workouts.length;
+            
+            // Подсчет тренировок по типам
+            const typeCount = {};
+            workouts.forEach(workout => {
+                typeCount[workout.type] = (typeCount[workout.type] || 0) + 1;
+            });
+            
+            // Определение наименее представленного типа
+            const allTypes = ['cardio', 'strength', 'flexibility', 'balance'];
+            let leastCommonType = 'cardio';
+            let minCount = Infinity;
+            
+            allTypes.forEach(type => {
+                const count = typeCount[type] || 0;
+                if (count < minCount) {
+                    minCount = count;
+                    leastCommonType = type;
+                }
+            });
+            
+            // Генерация рекомендаций
+            const typeLabels = {
+                'cardio': 'кардио',
+                'strength': 'силовых',
+                'flexibility': 'тренировки на гибкость',
+                'balance': 'тренировки на баланс'
+            };
+            
+            const typeAdvice = {
+                'cardio': 'Попробуйте добавить бег, плавание или велосипед для улучшения сердечно-сосудистой системы.',
+                'strength': 'Добавьте силовые тренировки для увеличения мышечной массы и ускорения метаболизма.',
+                'flexibility': 'Растяжка и йога помогут улучшить гибкость и снизить риск травм.',
+                'balance': 'Тренировки на баланс улучшают координацию.'
+            };
+            
+            let recommendationsHTML = '';
+            
+            // Рекомендация по наименее представленному типу
+            recommendationsHTML += `
+                <div class="recommendation">
+                    <h4><i class="fas fa-lightbulb" style="color: var(--warning-color);"></i> Попробуйте ${typeLabels[leastCommonType]}</h4>
+                    <p>${typeAdvice[leastCommonType]}</p>
+                </div>
+            `;
+            
+            // Рекомендация на основе средней калорийности
+            if (avgCaloriesPerWorkout < 200) {
+                recommendationsHTML += `
+                    <div class="recommendation">
+                        <h4><i class="fas fa-fire" style="color: var(--danger-color);"></i> Увеличьте интенсивность</h4>
+                        <p>Ваши тренировки сжигают мало калорий. Попробуйте увеличить интенсивность или длительность тренировок.</p>
+                    </div>
+                `;
+            } else if (avgCaloriesPerWorkout > 400) {
+                recommendationsHTML += `
+                    <div class="recommendation">
+                        <h4><i class="fas fa-trophy" style="color: var(--success-color);"></i> Отличные результаты!</h4>
+                        <p>Вы сжигаете много калорий за тренировку. Продолжайте в том же духе!</p>
+                    </div>
+                `;
+            }
+            
+            // Рекомендация по регулярности
+            const workoutsThisWeek = workouts.filter(workout => {
+                const workoutDate = new Date(workout.date);
+                const today = new Date();
+                const weekAgo = new Date(today);
+                weekAgo.setDate(today.getDate() - 7);
+                return workoutDate >= weekAgo;
+            }).length;
+            
+            if (workoutsThisWeek < 3) {
+                recommendationsHTML += `
+                    <div class="recommendation">
+                        <h4><i class="fas fa-calendar-check" style="color: var(--primary-color);"></i> Будьте регулярнее</h4>
+                        <p>На этой неделе у вас было всего ${workoutsThisWeek} тренировок. Старайтесь заниматься не менее 3-4 раз в неделю для лучших результатов.</p>
+                    </div>
+                `;
+            } else {
+                recommendationsHTML += `
+                    <div class="recommendation">
+                        <h4><i class="fas fa-star" style="color: var(--accent-color);"></i> Отличная регулярность</h4>
+                        <p>На этой неделе вы уже провели ${workoutsThisWeek} тренировок. Это отличный результат!</p>
+                    </div>
+                `;
+            }
+            
+            recommendationsContainer.innerHTML = recommendationsHTML;
+        }
+        
+        // Показать уведомление
+        function showNotification(message, type = 'info') {
+            // Создаем элемент уведомления
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            // Стили для уведомления
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background-color: ${type === 'success' ? 'var(--success-color)' : 'var(--primary-color)'};
+                color: white;
+                padding: 15px 20px;
+                border-radius: var(--border-radius);
+                box-shadow: var(--box-shadow);
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            // Анимация
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Добавляем уведомление на страницу
+            document.body.appendChild(notification);
+            
+            // Удаляем уведомление через 3 секунды
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
